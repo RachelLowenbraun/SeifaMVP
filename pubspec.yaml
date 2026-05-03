@@ -55,6 +55,13 @@ dependencies:
   # UI Components & Utilities
   intl: ^0.19.0                  # Internationalization support
   uuid: ^4.5.2                   # UUID generation
+  
+  # Google Photos Integration
+  google_sign_in: ^6.2.1         # Google OAuth authentication
+  googleapis: ^13.2.0            # Google APIs client
+  googleapis_auth: ^1.6.0        # Google API authentication
+  path_provider: ^2.1.4          # Access device directories
+  cached_network_image: ^3.4.1   # Cache downloaded photos
 
 dev_dependencies:
   flutter_test:

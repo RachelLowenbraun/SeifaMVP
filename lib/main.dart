@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'services/database_service.dart';
 import 'services/location_service.dart';
 import 'services/alert_service.dart';
+import 'services/google_photos_service.dart';
 import 'screens/onboarding_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/history_screen.dart';
@@ -27,6 +28,7 @@ class MyApp extends StatelessWidget {
       providers: [
         ChangeNotifierProvider(create: (_) => LocationService()),
         ChangeNotifierProvider(create: (_) => AlertService()),
+        ChangeNotifierProvider(create: (_) => GooglePhotosService()),
       ],
       child: MaterialApp(
         title: 'Seifa',

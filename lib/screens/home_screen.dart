@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:provider/provider.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import '../services/location_service.dart';
 import '../services/alert_service.dart';
 import '../services/database_service.dart';
+import '../services/google_photos_service.dart';
 import '../models/drive_state.dart';
 import '../models/drive_history.dart';
 import 'package:uuid/uuid.dart';
@@ -219,58 +221,97 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildInitialAlertDialog(BuildContext context, LocationService locationService) {
-    return Card(
-      color: Theme.of(context).colorScheme.secondary.withValues(alpha: 0.1),
-      child: Padding(
-        padding: const EdgeInsets.all(20.0),
-        child: Column(
-          children: [
-            Icon(
-              Icons.notification_important,
-              size: 48,
-              color: Theme.of(context).colorScheme.secondary,
-            ),
-            const SizedBox(height: 16),
-            Text(
-              'Are you driving?',
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
+    return Consumer<GooglePhotosService>(
+      builder: (context, photosService, child) {
+        final randomPhoto = photosService.getRandomPhoto();
+        
+        return Card(
+          color: Theme.of(context).colorScheme.secondary.withValues(alpha: 0.1),
+          child: Padding(
+            padding: const EdgeInsets.all(20.0),
+            child: Column(
+              children: [
+                // Display random child photo if available
+                if (randomPhoto != null) ...[
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: CachedNetworkImage(
+                      imageUrl: randomPhoto.url,
+                      height: 200,
+                      width: double.infinity,
+                      fit: BoxFit.cover,
+                      placeholder: (context, url) => Container(
+                        height: 200,
+                        color: Colors.grey[300],
+                        child: const Center(
+                          child: CircularProgressIndicator(),
+                        ),
+                      ),
+                      errorWidget: (context, url, error) => Container(
+                        height: 200,
+                        color: Colors.grey[300],
+                        child: const Icon(Icons.error, color: Colors.red),
+                      ),
+                    ),
                   ),
+                  const SizedBox(height: 16),
+                  Text(
+                    'Is your child safe?',
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w500,
+                          color: Colors.grey[700],
+                        ),
+                  ),
+                  const SizedBox(height: 8),
+                ],
+                Icon(
+                  Icons.notification_important,
+                  size: randomPhoto != null ? 40 : 48,
+                  color: Theme.of(context).colorScheme.secondary,
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  'Are you driving?',
+                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
+                ),
+                const SizedBox(height: 24),
+                ElevatedButton.icon(
+                  onPressed: () => _onDrivingWithChild(context, locationService),
+                  icon: const Icon(Icons.child_care),
+                  label: const Text('Driving with Child'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Theme.of(context).colorScheme.primary,
+                    foregroundColor: Colors.white,
+                    minimumSize: const Size(double.infinity, 56),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                ElevatedButton.icon(
+                  onPressed: () => _onDrivingAlone(context, locationService),
+                  icon: const Icon(Icons.person),
+                  label: const Text('Driving Alone'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.green,
+                    foregroundColor: Colors.white,
+                    minimumSize: const Size(double.infinity, 56),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
+                  onPressed: () => _onNotDriving(context, locationService),
+                  icon: const Icon(Icons.close),
+                  label: const Text('Not Driving (Snooze)'),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(double.infinity, 56),
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: 24),
-            ElevatedButton.icon(
-              onPressed: () => _onDrivingWithChild(context, locationService),
-              icon: const Icon(Icons.child_care),
-              label: const Text('Driving with Child'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Theme.of(context).colorScheme.primary,
-                foregroundColor: Colors.white,
-                minimumSize: const Size(double.infinity, 56),
-              ),
-            ),
-            const SizedBox(height: 12),
-            ElevatedButton.icon(
-              onPressed: () => _onDrivingAlone(context, locationService),
-              icon: const Icon(Icons.person),
-              label: const Text('Driving Alone'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.green,
-                foregroundColor: Colors.white,
-                minimumSize: const Size(double.infinity, 56),
-              ),
-            ),
-            const SizedBox(height: 12),
-            OutlinedButton.icon(
-              onPressed: () => _onNotDriving(context, locationService),
-              icon: const Icon(Icons.close),
-              label: const Text('Not Driving (Snooze)'),
-              style: OutlinedButton.styleFrom(
-                minimumSize: const Size(double.infinity, 56),
-              ),
-            ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 

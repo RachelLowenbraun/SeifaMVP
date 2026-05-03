@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../services/database_service.dart';
 import '../services/location_service.dart';
+import '../services/google_photos_service.dart';
 import '../models/app_settings.dart';
 import '../models/emergency_contact.dart';
 import 'package:uuid/uuid.dart';
+import 'google_photos_setup_screen.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -143,6 +145,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
           
           const SizedBox(height: 24),
+          _buildSectionHeader(context, 'Google Photos'),
+          _buildGooglePhotosSection(),
+          
+          const SizedBox(height: 24),
           _buildSectionHeader(context, 'Emergency Message'),
           _buildMessageTemplate(),
           
@@ -232,6 +238,88 @@ class _SettingsScreenState extends State<SettingsScreen> {
         value: value,
         onChanged: onChanged,
       ),
+    );
+  }
+
+  Widget _buildGooglePhotosSection() {
+    return Consumer<GooglePhotosService>(
+      builder: (context, photosService, child) {
+        final isConnected = photosService.isConnected;
+        final selectedCount = photosService.selectedPhotos.length;
+
+        return Card(
+          margin: const EdgeInsets.only(bottom: 12.0),
+          child: Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Icon(
+                      isConnected ? Icons.check_circle : Icons.photo_library_outlined,
+                      color: isConnected ? Colors.green : Colors.grey,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            isConnected ? 'Connected' : 'Not Connected',
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 16,
+                            ),
+                          ),
+                          if (isConnected && selectedCount > 0)
+                            Text(
+                              '$selectedCount photo${selectedCount != 1 ? 's' : ''} selected',
+                              style: TextStyle(
+                                color: Colors.grey[600],
+                                fontSize: 14,
+                              ),
+                            ),
+                          if (!isConnected)
+                            Text(
+                              'Show your child\'s photos in alerts',
+                              style: TextStyle(
+                                color: Colors.grey[600],
+                                fontSize: 14,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton.icon(
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const GooglePhotosSetupScreen(),
+                        ),
+                      ).then((_) => setState(() {}));
+                    },
+                    icon: Icon(isConnected ? Icons.settings : Icons.login),
+                    label: Text(isConnected ? 'Manage Photos' : 'Connect Google Photos'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: isConnected
+                          ? Theme.of(context).colorScheme.secondary
+                          : Theme.of(context).colorScheme.primary,
+                      foregroundColor: Colors.white,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 

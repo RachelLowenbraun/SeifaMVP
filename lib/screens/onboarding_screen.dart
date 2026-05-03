@@ -71,7 +71,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           ),
           const SizedBox(height: 32),
           Text(
-            'Welcome to GoTether',
+            'Welcome to Seifa',
             style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                   fontWeight: FontWeight.bold,
                   color: Theme.of(context).colorScheme.primary,
@@ -166,7 +166,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             ),
             const SizedBox(height: 16),
             Text(
-              'GoTether needs these permissions to protect your child',
+              'Seifa needs these permissions to protect your child',
               style: Theme.of(context).textTheme.bodyLarge,
               textAlign: TextAlign.center,
             ),
@@ -451,7 +451,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           const SizedBox(height: 16),
           Text(
             _canFinish() 
-                ? 'GoTether is ready to protect your children'
+                ? 'Seifa is ready to protect your children'
                 : 'Please complete the remaining steps',
             style: Theme.of(context).textTheme.bodyLarge,
             textAlign: TextAlign.center,
@@ -574,7 +574,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           ElevatedButton.icon(
             onPressed: _canFinish() ? _finishOnboarding : null,
             icon: const Icon(Icons.arrow_forward),
-            label: const Text('Start Using GoTether'),
+            label: const Text('Start Using Seifa'),
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.green,
               foregroundColor: Colors.white,
